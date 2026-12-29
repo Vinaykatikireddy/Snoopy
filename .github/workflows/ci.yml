@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install (no deps; zero-dependency toolchain)
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Validate dataset
+        run: node tools/merge_and_validate.mjs
+      - name: Export Android bundle
+        run: node tools/export_android_bundle.mjs
+      - name: Run engine tests
+        run: npm test
+      - name: CLI smoke (scam input -> non-zero exit acceptable, JSON parses)
+        run: |
+          set -e
+          node tools/bin/snoopy.mjs check --json "Your refund of ₹5,000 is stuck. Share the OTP 123456 or send money to ybl@okhdfcbank." > /tmp/scam.json || true
+          node -e "const r=require('/tmp/scam.json'); for (const k of ['verdict','riskLevel','candidates','disclaimer']) if(!(k in r)) { console.error('missing '+k); process.exit(1);} console.log('scam JSON ok:', r.verdict, r.riskLevel)"
+          node tools/bin/snoopy.mjs check --json "Hello, this is a normal message about a meeting tomorrow." > /tmp/benign.json || true
+          node -e "const r=require('/tmp/benign.json'); if(r.verdict!=='no_strong_pattern_detected' && !r.hygieneTip){console.error('benign input missing hygieneTip/none band'); process.exit(1);} console.log('benign JSON ok')"

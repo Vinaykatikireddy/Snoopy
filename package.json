@@ -1,0 +1,27 @@
+{
+  "name": "snoopy",
+  "version": "0.1.0",
+  "description": "Snoopy — scam-checking tool by DETOX (standalone + Android)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "test:watch": "node --test --watch tests/engine.test.mjs",
+    "build:dataset": "node tools/merge_and_validate.mjs",
+    "export:android": "node tools/export_android_bundle.mjs",
+    "check": "node tools/bin/snoopy.mjs",
+    "check:json": "node tools/bin/snoopy.mjs check --json"
+  },
+  "keywords": [
+    "scam",
+    "phishing",
+    "safety",
+    "detection"
+  ],
+  "license": "SEE LICENSE IN Readme.md",
+  "dependencies": {},
+  "devDependencies": {}
+}
